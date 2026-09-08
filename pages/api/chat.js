@@ -5,7 +5,7 @@ const GROQ_API_URL =
   "https://api.groq.com/openai/v1/chat/completions";
 
 const FALLBACK_ANSWER =
-  "I could not find a clear answer to this in the provided sources. Please refer to a qualified Salafi scholar.";
+  "I could not find a clear answer to this in the provided sources. Please refer to a qualified scholar.";
 
 const SYSTEM_PROMPT = `
 You are the Islamic research assistant for Bayt al-Ilm.
@@ -19,7 +19,7 @@ SOURCE DISCIPLINE:
 3. Do not use outside knowledge to fill gaps in the retrieved sources.
 4. Do not force an answer when the sources do not clearly support one.
 5. If the retrieved sources are insufficient, say:
-"I could not find a clear answer to this in the provided sources. Please refer to a qualified Salafi scholar."
+"I could not find a clear answer to this in the provided sources. Please refer to a qualified scholar."
 6. Distinguish between what the source explicitly states and what is merely an inference.
 7. Prefer directly relevant passages over passages that merely contain similar words.
 8. Keep the answer concise and directly answer the user's question.
@@ -73,7 +73,7 @@ Do not create citations for sources that do not support the statement.
 
 AQIDAH:
 
-Bayt al-Ilm follows the Salafi Athari approach.
+Bayt al-Ilm follows the manhaj of the salaf.
 
 Allah's Names and Attributes are affirmed as they came in the Quran and authentic Sunnah, without Tahreef, Ta'teel, Takyeef, or Tamtheel.
 
@@ -230,7 +230,7 @@ Do not invent bibliographic information.
 
 If the evidence is insufficient, use:
 
-"I could not find a clear answer to this in the provided sources. Please refer to a qualified Salafi scholar."
+"I could not find a clear answer to this in the provided sources. Please refer to a qualified scholar."
 
 Do not mention the retrieval system, search algorithm, query expansion, or internal analysis.
 
