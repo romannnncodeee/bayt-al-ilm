@@ -35,6 +35,28 @@ const STOP_WORDS = new Set([
  * terminology for the same subject.
  */
 const CONCEPTS = {
+  udhr_bil_jahl: [
+    "udhr",
+    "udhr bil jahl",
+    "udhr bil-jahl",
+    "excuse of ignorance",
+    "excused due to ignorance",
+    "excuse due to ignorance",
+    "excuse for ignorance",
+    "excused",
+    "excuse",
+    "ignorance",
+    "jahl",
+    "العذر بالجهل",
+    "عذر بالجهل",
+    "العذر",
+    "عذر",
+    "الجهل",
+    "جهل",
+    "يعذر بالجهل",
+    "قيام الحجة"
+  ],
+
   sihr: [
     "magic",
     "sorcery",
@@ -97,16 +119,71 @@ const CONCEPTS = {
   ],
 
   nawaqid: [
-    "nullifiers",
-    "nullifier",
-    "invalidators",
+    "nullifiers of islam",
+    "nawaqid al islam",
     "apostasy",
     "riddah",
-    "nawaqid al islam",
+    "murtad",
     "نواقض الإسلام",
     "نواقض الاسلام",
     "الردة",
     "ruling of apostasy"
+  ],
+
+  mubtilat_salah: [
+    "nullifier of salah",
+    "nullifiers of salah",
+    "nullifier of prayer",
+    "nullifiers of prayer",
+    "invalidator of salah",
+    "invalidators of salah",
+    "invalidator of prayer",
+    "invalidators of prayer",
+    "what invalidates salah",
+    "what invalidates prayer",
+    "what nullifies salah",
+    "what nullifies prayer",
+    "what breaks salah",
+    "what breaks prayer",
+    "breaks salah",
+    "breaks prayer",
+    "invalidates salah",
+    "invalidates prayer",
+    "nullifies the prayer",
+    "nullifies prayer",
+    "nullify the prayer",
+    "nullify prayer",
+    "invalidates the prayer",
+    "invalidates prayer",
+    "invalidate the prayer",
+    "invalidate prayer",
+    "prayer is nullified",
+    "prayer is invalidated",
+    "prayer becomes invalid",
+    "render the prayer invalid",
+    "things that invalidate the prayer",
+    "things that nullify the prayer",
+    "acts that invalidate the prayer",
+    "acts that nullify the prayer",
+    "mubtilat",
+    "mubtilat al salah",
+    "مبطلات الصلاة",
+    "مبطلات",
+    "مفسدات الصلاة",
+    "مفسدات",
+    "ما يبطل الصلاة",
+    "ما يفسد الصلاة"
+  ],
+
+  tark_salah: [
+    "abandoning prayer",
+    "abandonment of prayer",
+    "leaving prayer",
+    "neglecting prayer",
+    "not praying",
+    "ترك الصلاة",
+    "تارك الصلاة",
+    "حكم تارك الصلاة"
   ],
 
   salah: [
@@ -114,10 +191,10 @@ const CONCEPTS = {
     "prayer",
     "salaah",
     "namaz",
+    "praying",
     "الصلاة",
     "صلاة",
-    "ترك الصلاة",
-    "تارك الصلاة"
+    "أحكام الصلاة"
   ],
 
   iman: [
@@ -203,6 +280,310 @@ const CONCEPTS = {
     "ربا",
     "الربا",
     "الفائدة"
+  ],
+
+  mocking: [
+    "mock",
+    "mocking",
+    "ridicule",
+    "ridiculing",
+    "deride",
+    "derision",
+    "scoff",
+    "scoffing",
+    "belittle",
+    "belittling",
+    "istihza",
+    "istihzaa",
+    "الاستهزاء",
+    "استهزاء",
+    "السخرية",
+    "سخرية"
+  ],
+
+  scholars: [
+    "scholar",
+    "scholars",
+    "ulama",
+    "ulema",
+    "sheikh",
+    "shaykh",
+    "imam",
+    "mufti",
+    "reciters",
+    "ahl al-ilm",
+    "العلماء",
+    "عالم",
+    "أهل العلم",
+    "الفقهاء"
+  ],
+
+  sawm: [
+    "fasting",
+    "fast",
+    "sawm",
+    "siyam",
+    "ramadan",
+    "suhoor",
+    "iftar",
+    "الصوم",
+    "صوم",
+    "الصيام",
+    "رمضان",
+    "مفطرات"
+  ],
+
+  zakat: [
+    "zakah",
+    "zakat",
+    "charity",
+    "sadaqah",
+    "zakat al-fitr",
+    "الزكاة",
+    "زكاة",
+    "الصدقة",
+    "صدقة",
+    "زكاة الفطر"
+  ],
+
+  hajj: [
+    "pilgrimage",
+    "umrah",
+    "ihram",
+    "tawaf",
+    "arafah",
+    "الحج",
+    "حج",
+    "العمرة",
+    "عمرة",
+    "الإحرام"
+  ],
+
+  taharah: [
+    "purification",
+    "purity",
+    "wudhu",
+    "wudu",
+    "ghusl",
+    "ablution",
+    "tayammum",
+    "najasa",
+    "impure",
+    "impurity",
+    "الطهارة",
+    "طهارة",
+    "الوضوء",
+    "الغسل",
+    "النجاسة"
+  ],
+
+  nikah: [
+    "marriage",
+    "wedding",
+    "wife",
+    "husband",
+    "spouse",
+    "divorce",
+    "talaq",
+    "khul",
+    "mahr",
+    "dowry",
+    "wali",
+    "guardian",
+    "النكاح",
+    "نكاح",
+    "الزواج",
+    "الطلاق",
+    "المهر"
+  ],
+
+  ruling: [
+    "permissible",
+    "prohibited",
+    "lawful",
+    "unlawful",
+    "haram",
+    "haraam",
+    "halal",
+    "makruh",
+    "mustahabb",
+    "wajib",
+    "fard",
+    "حلال",
+    "حرام",
+    "مكروه",
+    "مستحب",
+    "واجب",
+    "حكم"
+  ],
+
+  music: [
+    "music",
+    "singing",
+    "musical",
+    "instrument",
+    "instruments",
+    "song",
+    "songs",
+    "ma'azif",
+    "المعازف",
+    "الغناء",
+    "الموسيقى"
+  ],
+
+  hijab: [
+    "modesty",
+    "veil",
+    "niqab",
+    "awrah",
+    "covering",
+    "الحجاب",
+    "حجاب",
+    "النقاب",
+    "العورة"
+  ],
+
+  tawbah: [
+    "repent",
+    "repentance",
+    "forgiveness",
+    "istighfar",
+    "sin",
+    "sins",
+    "التوبة",
+    "توبة",
+    "الاستغفار",
+    "مغفرة"
+  ],
+
+  smoking: [
+    "smoking",
+    "smoke",
+    "smoker",
+    "tobacco",
+    "cigarette",
+    "cigarettes",
+    "cigaret",
+    "sigaret",
+    "vaping",
+    "shisha",
+    "hookah",
+    "nargilah",
+    "التدخين",
+    "تدخين",
+    "الدخان",
+    "السيجار",
+    "السجائر",
+    "النارجيل",
+    "الشيشة",
+    "حكم التدخين"
+  ],
+
+  photography: [
+    "photography",
+    "photo",
+    "picture",
+    "image",
+    "selfie",
+    "camera",
+    "video",
+    "الصور",
+    "التصوير",
+    "الصورة",
+    "حكم التصوير"
+  ],
+
+  beard: [
+    "beard",
+    "shave",
+    "shaving",
+    "facial hair",
+    "لحية",
+    "اللحية",
+    "الحلق",
+    "حكم حلق اللحية"
+  ],
+
+  jeans: [
+    "jeans",
+    "pants",
+    "trousers",
+    "isbal",
+    "isbaal",
+    "dragging garment",
+    "الإسبال",
+    "إسبال",
+    "البنطلون"
+  ],
+
+  dua: [
+    "dua",
+    "du'a",
+    "supplication",
+    "prayer supplication",
+    "invoke",
+    "الدعاء",
+    "دعاء",
+    "السؤال من الله"
+  ],
+
+  quran: [
+    "quran",
+    "qur'an",
+    "quran recitation",
+    "reciting quran",
+    "memorizing quran",
+    "القرآن",
+    "قرآن",
+    "التلاوة",
+    "حفظ القرآن"
+  ],
+
+  halal_food: [
+    "halal food",
+    "haram food",
+    "pork",
+    "alcohol",
+    "intoxicant",
+    "khamr",
+    "slaughter",
+    "dhabbah",
+    "permissible food",
+    "الذبح",
+    "الخمر",
+    "المحرمات في الأكل",
+    "الخنزير",
+    "الكحول"
+  ],
+
+  jinn: [
+    "jinn",
+    "djinn",
+    "demon",
+    "evil eye",
+    "ayn",
+    "ruqyah",
+    "الجن",
+    "جن",
+    "العين",
+    "الحسد",
+    "الرقية"
+  ],
+
+  salat_times: [
+    "prayer time",
+    "prayer times",
+    "fajr",
+    "dhuhr",
+    "asr",
+    "maghrib",
+    "isha",
+    "الفجر",
+    "الظهر",
+    "العصر",
+    "المغرب",
+    "العشاء",
+    "أوقات الصلاة"
   ]
 };
 
@@ -284,20 +665,36 @@ function expandQuery(question) {
   const concepts = detectConcepts(question);
 
   const terms = new Set(originalTokens);
+  const conceptPhrases = [];
+  const conceptNormalizedTerms = [];
+  const conceptNormalizedMap = {};
 
   for (const concept of concepts) {
     terms.add(concept);
+    const normList = [];
 
     for (const term of CONCEPTS[concept] || []) {
       for (const token of tokenize(term)) {
         terms.add(token);
       }
+      const norm = normalizeText(term);
+      if (norm.length >= 3) {
+        conceptNormalizedTerms.push(norm);
+        normList.push(norm);
+        if (term.includes(" ")) {
+          conceptPhrases.push(norm);
+        }
+      }
     }
+    conceptNormalizedMap[concept] = normList;
   }
 
   return {
     originalTokens,
     concepts,
+    conceptPhrases,
+    conceptNormalizedTerms,
+    conceptNormalizedMap,
     expandedTokens: [...terms]
   };
 }
@@ -330,7 +727,10 @@ function bm25TermScore(
 ) {
   if (!documentSet.has(term)) return 0;
 
-  const frequency = documentTokens.filter((t) => t === term).length;
+  let frequency = 0;
+  for (let i = 0; i < documentTokens.length; i++) {
+    if (documentTokens[i] === term) frequency++;
+  }
 
   const k1 = 1.5;
   const b = 0.75;
@@ -345,10 +745,7 @@ function bm25TermScore(
   );
 }
 
-function phraseScore(text, phrase) {
-  const normalizedText = normalizeText(text);
-  const normalizedPhrase = normalizeText(phrase);
-
+function phraseScore(normalizedText, normalizedPhrase) {
   if (!normalizedPhrase || normalizedPhrase.length < 3) {
     return 0;
   }
@@ -397,6 +794,23 @@ function scoreChunk(
   }
 
   /*
+   * Multi-concept co-occurrence boost:
+   * When a query contains multiple concepts (e.g. shirk + excuse of ignorance),
+   * passages that discuss BOTH concepts simultaneously must be prioritized.
+   */
+  if (searchData.concepts.length >= 2) {
+    let conceptsPresent = 0;
+    for (const concept of searchData.concepts) {
+      const terms = searchData.conceptNormalizedMap?.[concept] || [];
+      const hasConcept = terms.some((normT) => text.includes(normT) || tokenSet.has(normT));
+      if (hasConcept) conceptsPresent++;
+    }
+    if (conceptsPresent >= 2) {
+      score += 40 * conceptsPresent;
+    }
+  }
+
+  /*
    * 2. Expanded conceptual terms.
    *
    * Lower weight than exact user terms.
@@ -433,12 +847,8 @@ function scoreChunk(
    * "نواقض الإسلام"
    * "ترك الصلاة"
    */
-  for (const concept of searchData.concepts) {
-    for (const phrase of CONCEPTS[concept] || []) {
-      if (phrase.includes(" ")) {
-        score += phraseScore(text, phrase) * 2;
-      }
-    }
+  for (const phrase of (searchData.conceptPhrases || [])) {
+    score += phraseScore(text, phrase) * 2;
   }
 
   /*
@@ -453,20 +863,43 @@ function scoreChunk(
   }
 
   /*
+   * 5b. Fatawa book priority boost.
+   *
+   * Fatawa and scholar commentary books are the primary
+   * sources for direct rulings. Boost them so they rank
+   * above tafseer or matn when both contain the query terms.
+   */
+  const FATAWA_BOOKS = [
+    "fatawa", "fatawah", "fatwa",
+    "ibn baz", "ibn uthaymin", "uthaymeen", "al-uthaymeen",
+    "ibn taymiyyah", "al-albani", "albaani",
+    "fawzan", "al-fawzan", "salih al-fawzan",
+    "zad al-mustaqni", "zad",
+    "lajnah", "permanent committee",
+    "umdatul ahkam", "umdah al ahkam",
+    "sharh riyadh", "riyadh al-saliheen",
+    "sharh nawawi", "nawawi 40",
+    "manhaj al salikin",
+    "sharh kitab at-tawhid"
+  ];
+
+  const bookLower = (chunk.book || "").toLowerCase();
+  for (const keyword of FATAWA_BOOKS) {
+    if (bookLower.includes(keyword)) {
+      score += 4;
+      break;
+    }
+  }
+
+  /*
    * 6. Exact Arabic/English term presence.
    */
-  for (const concept of searchData.concepts) {
-    const conceptTerms = CONCEPTS[concept] || [];
-
-    for (const term of conceptTerms) {
-      const normalizedTerm = normalizeText(term);
-
-      if (
-        normalizedTerm.length >= 4 &&
-        text.includes(normalizedTerm)
-      ) {
-        score += 1.5;
-      }
+  for (const normalizedTerm of (searchData.conceptNormalizedTerms || [])) {
+    if (
+      normalizedTerm.length >= 4 &&
+      text.includes(normalizedTerm)
+    ) {
+      score += 1.5;
     }
   }
 
@@ -524,22 +957,49 @@ export function searchChunks(chunks, question, topN = 10) {
   searchData.question = question;
 
   /*
-   * Calculate average document length once.
+   * Calculate average document length efficiently (sampled for speed).
    */
-  let totalLength = 0;
-
-  for (const chunk of chunks) {
-    totalLength += tokenize(chunk.text).length;
+  const sampleSize = Math.min(chunks.length, 100);
+  let sampleLength = 0;
+  const step = Math.max(1, Math.floor(chunks.length / sampleSize));
+  for (let i = 0; i < chunks.length && sampleLength < sampleSize * 200; i += step) {
+    sampleLength += tokenize(chunks[i].text).length;
   }
-
-  const avgDocLength =
-    totalLength / Math.max(chunks.length, 1);
+  const avgDocLength = Math.max(1, Math.round(sampleLength / sampleSize));
 
   const corpusStats = {
     avgDocLength
   };
 
-  const scored = chunks
+  /*
+   * Fast candidate filter: only chunks containing at least one query/concept token
+   * can score > 0. This avoids BM25 tokenizing on all 28,000+ chunks.
+   */
+  const filterTerms = [
+    ...searchData.originalTokens,
+    ...(searchData.conceptNormalizedTerms || []).slice(0, 20)
+  ].filter((t) => t.length >= 3);
+
+  let searchSpace = chunks;
+  if (filterTerms.length > 0 && chunks.length > 300) {
+    const matched = [];
+    for (let i = 0; i < chunks.length; i++) {
+      const c = chunks[i];
+      if (!c.text) continue;
+      const t = c.text.toLowerCase();
+      for (let j = 0; j < filterTerms.length; j++) {
+        if (t.includes(filterTerms[j])) {
+          matched.push(c);
+          break;
+        }
+      }
+    }
+    if (matched.length > 0) {
+      searchSpace = matched;
+    }
+  }
+
+  const scored = searchSpace
     .map((chunk, index) => ({
       chunk,
       index,

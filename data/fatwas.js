@@ -397,4 +397,15 @@ The sign of a scholar being doomed is that he is content to be idle and not do a
     category: "Tafsir",
     date: "February 25, 2026",
   },
+  {
+    id: 18,
+    title: "Discussion of Women with Men on the Internet to Clarify the Truth",
+    question: "Honorable Shaykh, may Allah grant you success. Is it permissible for a woman to discuss with men on the internet in order to clarify the truth and explain it?",
+    ruling: `Shaykh Salih ibn Fawzan al-Fawzan (may Allah preserve him) replied:
+
+"If she reveals herself, it is not permissible for her to uncover her face and speak with men while her image is visible, and this is not permissible for her. But if she does not show her image, and she has knowledge and wants to respond to the one who opposes her, there is no harm in that. Yes."`,
+    category: "General",
+    date: "November 30, 2026",
+    audio: "/audio/women-discussing-internet-fawzan.mp3",
+  },
 ];

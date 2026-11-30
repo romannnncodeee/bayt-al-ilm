@@ -60,12 +60,37 @@ function Message({ msg }) {
             {msg.sources.map((src, i) => (
               <div key={i} className="text-xs px-3 py-2 rounded-lg"
                 style={{ backgroundColor: "rgba(201,151,58,0.06)", border: "1px solid #2a2010", color: "#9a8a6a" }}>
-                <span style={{ color: "#c9973a" }} className="font-semibold">
-                  {src.book}
-                </span>
-                {src.page && <span> — Page {src.page}</span>}
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span style={{ color: "#c9973a" }} className="font-semibold">
+                    {src.type === "shamela"
+                      ? `📖 المكتبة الشاملة — ${src.book}`
+                      : src.type === "athar"
+                      ? `🎙️ ${src.source} — ${src.book}`
+                      : src.type === "live"
+                      ? `🌐 ${src.source || "Fatwa"} — ${src.book}`
+                      : src.book}
+                  </span>
+                  {src.page && (
+                    <span>{src.type === "shamela" ? src.page : `Page ${src.page}`}</span>
+                  )}
+                  {src.url && (
+                    <a
+                      href={src.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline text-xs"
+                      style={{ color: "#e8b84b" }}
+                    >
+                      {src.type === "shamela"
+                        ? "Read on Shamela ↗"
+                        : src.type === "athar"
+                        ? "Listen on Al-Athar ↗"
+                        : "View Fatwa ↗"}
+                    </a>
+                  )}
+                </div>
                 {src.excerpt && (
-                  <p className="mt-0.5 italic" style={{ color: "#7a6a4a" }}>"{src.excerpt}"</p>
+                  <p className="mt-1 italic line-clamp-2" style={{ color: "#7a6a4a" }}>"{src.excerpt}"</p>
                 )}
               </div>
             ))}

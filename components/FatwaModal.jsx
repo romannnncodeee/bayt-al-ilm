@@ -86,8 +86,9 @@ export default function FatwaModal({ fatwa, onClose }) {
             <div className="mt-6 p-4 rounded-xl"
               style={{ backgroundColor: "rgba(201,151,58,0.05)", border: "1px solid #3d2f14" }}>
               <p className="text-xs font-semibold mb-2" style={{ color: "#c9973a" }}>Audio Clip</p>
-              <audio ref={audioRef} controls className="w-full">
-                <source src={fatwa.audio} type="audio/ogg" />
+              <audio ref={audioRef} controls className="w-full" src={fatwa.audio}>
+                <source src={fatwa.audio} type={fatwa.audio.endsWith(".mp3") ? "audio/mpeg" : "audio/ogg"} />
+                Your browser does not support the audio element.
               </audio>
             </div>
           )}
