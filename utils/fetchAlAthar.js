@@ -79,9 +79,16 @@ export function getAtharSearchTerm(question) {
   if (/zakat|zakah/i.test(q))                                                      return "الزكاة";
   if (/hajj|umrah/i.test(q))                                                       return "الحج";
 
-  // 2. If Arabic text in question, use it directly
-  const arabicWords = question.match(/[\u0600-\u06FF]+/g);
-  if (arabicWords && arabicWords.length > 0) {
+  // 2. If Arabic text in question, detect topic & strip scholar names / stop-words (sheekhid filters the scholar)
+  if (/تدخين|دخان|سجائر/.test(question)) return "التدخين";
+
+  const arabicStop = new Set([
+    "عن", "ما", "هو", "هي", "هل", "كيف", "أين", "متى", "في", "من", "على", "إلى", "الى",
+    "حكم", "رأي", "قول", "فتوى", "الشيخ", "شيخ", "إمام", "الإمام",
+    "ابن", "بن", "باز", "الألباني", "الالباني", "الفوزان", "العثيمين", "العباد", "الجامي"
+  ]);
+  const arabicWords = (question.match(/[\u0600-\u06FF]+/g) || []).filter((w) => !arabicStop.has(w));
+  if (arabicWords.length > 0) {
     return arabicWords.slice(0, 4).join(" ");
   }
 
@@ -160,21 +167,72 @@ function parseAtharCards(html, limit) {
       : "";
 
     // Transcript excerpt or title fallback
-    const finalExcerpt = (excerpt && excerpt.length > 10) ? excerpt : (series ? `${title} (${series})` : title);
+    const hasExcerpt = Boolean(excerpt && excerpt.length > 10);
+    const finalExcerpt = hasExcerpt ? excerpt : (series ? `${title} (${series})` : title);
 
     if (url && title) {
       results.push({
-        source:  "أهل الحديث والأثر (Al-Athar)",
+        source:        "أهل الحديث والأثر (Al-Athar)",
         scholar,
         series,
         title,
         url,
-        excerpt: finalExcerpt,
+        excerpt:       finalExcerpt,
+        hasTranscript: hasExcerpt,
       });
     }
   }
 
   return results;
+}
+
+/**
+ * Detect if user asked about a specific scholar indexed on alathar.net
+ */
+function getAtharScholarId(question) {
+  const q = question.toLowerCase();
+  if (/albani|albaani|الألباني|الالباني/i.test(q))            return 1;
+  if (/fawzan|fauzan|الفوزان/i.test(q))                       return 3;
+  if (/abbad|العباد/i.test(q))                                return 4;
+  if (/al.?sheikh|آل الشيخ/i.test(q))                         return 5;
+  if (/uthaym|othaym|uthaim|othaim|العثيمين/i.test(q))        return 6;
+  if (/ibn\s*baz|bin\s*baz|ابن باز/i.test(q))                 return 7;
+  if (/mashhur|مشهور/i.test(q))                               return 8;
+  if (/jami|الجامي/i.test(q))                                 return 9;
+  return 0;
+}
+
+/**
+ * Fetch full transcript text from an Al-Athar codevi page
+ */
+async function enrichAtharTranscripts(cards, headers) {
+  await Promise.all(
+    cards.slice(0, 3).map(async (item) => {
+      try {
+        const res = await fetch(item.url, {
+          headers,
+          signal: AbortSignal.timeout(5000),
+        });
+        if (!res.ok) return;
+        const html = await res.text();
+        const tj = html.match(/<div class=["']text-justify["'][^>]*>([\s\S]*?)<\/div>/);
+        if (tj) {
+          const clean = tj[1]
+            .replace(/<br\s*\/?>/gi, "\n")
+            .replace(/<[^>]+>/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+          if (clean.length > item.excerpt.length) {
+            item.fullTranscript = clean.slice(0, 1800);
+            item.hasTranscript = true;
+          }
+        }
+      } catch {
+        // Keep card excerpt fallback
+      }
+    })
+  );
+  return cards;
 }
 
 /**
@@ -184,8 +242,9 @@ export async function fetchAlAthar(question, limit = 4, overrideTerm = null) {
   const term = getAtharSearchTerm(question) || overrideTerm;
   if (!term) return [];
 
+  const sheekhid = getAtharScholarId(question);
   const encoded = encodeURIComponent(term);
-  const url = `https://alathar.net/home/esound/index.php?op=search&query=${encoded}&sheekhid=0&type=1&queryin=1`;
+  const url = `https://alathar.net/home/esound/index.php?op=search&query=${encoded}&sheekhid=${sheekhid}&type=1&queryin=1`;
 
   const headers = {
     "User-Agent":
@@ -200,7 +259,7 @@ export async function fetchAlAthar(question, limit = 4, overrideTerm = null) {
       const res = await fetch(url, {
         method: "GET",
         headers,
-        signal: AbortSignal.timeout(10000),
+        signal: AbortSignal.timeout(6000),
       });
 
       if (!res.ok) continue;
@@ -210,27 +269,29 @@ export async function fetchAlAthar(question, limit = 4, overrideTerm = null) {
       // If alathar MySQL has "Too many connections", wait briefly and retry
       if (html.includes("Too many connections")) {
         if (attempt === 1) {
-          await new Promise((r) => setTimeout(r, 1200));
+          await new Promise((r) => setTimeout(r, 1000));
           continue;
         }
         return [];
       }
 
       const cards = parseAtharCards(html, limit);
-      if (cards.length > 0) return cards;
+      if (cards.length > 0) return await enrichAtharTranscripts(cards, headers);
+    } catch (err) {
+      console.warn("Al-Athar queryin=1 attempt failed:", err?.message || err);
+    }
 
-      // If queryin=1 had 0 cards, fallback to queryin=0 (titles)
-      if (attempt === 1) {
-        const titleUrl = `https://alathar.net/home/esound/index.php?op=search&query=${encoded}&sheekhid=0&type=1&queryin=0`;
-        const resTitle = await fetch(titleUrl, { headers, signal: AbortSignal.timeout(6000) });
-        if (resTitle.ok) {
-          const titleHtml = await resTitle.text();
+    // Fallback to queryin=0 (titles) immediately if queryin=1 returned 0 or timed out
+    try {
+      const titleUrl = `https://alathar.net/home/esound/index.php?op=search&query=${encoded}&sheekhid=${sheekhid}&type=1&queryin=0`;
+      const resTitle = await fetch(titleUrl, { headers, signal: AbortSignal.timeout(6000) });
+      if (resTitle.ok) {
+        const titleHtml = await resTitle.text();
+        if (!titleHtml.includes("Too many connections")) {
           const titleCards = parseAtharCards(titleHtml, limit);
-          if (titleCards.length > 0) return titleCards;
+          if (titleCards.length > 0) return await enrichAtharTranscripts(titleCards, headers);
         }
       }
-
-      return cards;
     } catch (err) {
       if (attempt === 2) {
         console.error("Al-Athar fetch error:", err?.message || err);
@@ -256,7 +317,9 @@ export function buildAtharContext(atharResults) {
         `QUESTION TITLE: ${item.title}`,
         `URL: ${item.url}`,
         "",
-        `SCHOLAR'S ANSWER (Arabic transcript): ${item.excerpt}`,
+        item.hasTranscript
+          ? `SCHOLAR'S ANSWER (Arabic transcript): ${item.fullTranscript || item.excerpt}`
+          : `NOTE: Audio-only recording on Al-Athar (no written answer transcript available on this page).`,
       ];
       return lines.join("\n");
     })

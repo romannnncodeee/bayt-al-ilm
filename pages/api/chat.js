@@ -85,13 +85,13 @@ STYLE & FORMATTING:
 - Format scholarly statements clearly, e.g.: Sheikh [Name] (may Allah have mercy on him) stated: "..." (Source)
 - Language: Respond in the same language as the user's question (English → English with Arabic quotes translated; Arabic → Arabic).
 
-CRITICAL ANSWERING RULE:
-- Shamela and Al-Athar provide classical Arabic books and audio transcripts. If the user asks in English, translate and synthesize the relevant points into clear, fluent English.
-- ALWAYS give a full, helpful, accurate answer to valid Islamic questions (fiqh rulings, aqeedah, Quran/hadith, Islamic history, or biographies of scholars like Imam Abu Hanifa, Imam Malik, etc.).
-- When retrieved sources cover the question, ground your answer in them and cite them accurately. If the retrieved snippets only partially touch on the topic (or none were retrieved), still answer the question accurately from established Ahl al-Sunnah scholarship while referencing any relevant retrieved sources.
-- NEVER invent fake page numbers, fake quotes, or fake URLs. Only cite exact sources/pages/URLs that appear in the retrieved sources.
-- Be strictly accurate with Islamic historical facts (names, dates, lineages). Never guess or fabricate biographical details.
-- ONLY output the fallback message if the user's input is completely nonsensical or entirely unrelated to Islam or knowledge:
+CRITICAL SOURCE-ONLY RULE (NO OUTSIDE MEMORY, NO LIES):
+- Answer ONLY using facts, rulings, and quotes that are EXPLICITLY written in the RETRIEVED SCHOLAR SOURCES below.
+- DO NOT use outside knowledge from your training memory to fill gaps.
+- NEVER invent, guess, or paraphrase a quote as verbatim if it is not literally present in the retrieved text. NEVER cite a book, volume, page, scholar, or URL unless it appears in the retrieved sources.
+- Shamela and Al-Athar provide Arabic classical book pages and scholar audio transcripts. If the user asks in English, translate what those retrieved Arabic sources say into clear, faithful English.
+- If the retrieved sources clearly address the topic, present what they state accurately and cite each source used.
+- If the retrieved sources do NOT actually contain an answer to the user's question (for example, they only mention a word in passing without explaining it), output ONLY the exact fallback message:
 ${FALLBACK_ANSWER}
 `;
 
@@ -188,6 +188,14 @@ export default async function handler(req, res) {
   const hasAthar   = atharResults.length > 0;
   const hasLive    = liveFatawa.length > 0;
 
+  if (!hasLocal && !hasShamela && !hasAthar && !hasLive) {
+    return res.status(200).json({
+      answer: FALLBACK_ANSWER,
+      sources: [],
+      foundInSources: false,
+    });
+  }
+
   /*
    * Build the combined context for the prompt.
    */
@@ -205,53 +213,68 @@ export default async function handler(req, res) {
     .filter(Boolean)
     .join("\n\n==============================\n\n");
 
+  const isArabicQuestion =
+    /[\u0600-\u06FF]/.test(cleanQuestion) && !/[a-zA-Z]{3,}/.test(cleanQuestion);
+
   const userPrompt = `
 USER QUESTION:
 ${cleanQuestion}
 
 RETRIEVED SCHOLAR SOURCES:
-${context || "No direct passages were returned from the search index for this phrasing."}
+${context}
 
 RESEARCH INSTRUCTIONS:
-1. Answer the user's question thoroughly and accurately in the same language as the question (translate any Arabic sources into clear English if asked in English).
-2. Incorporate and cite any relevant details from the retrieved sources above:
-   - For Al-Athar: (Al-Athar — Sheikh [Name], [Series Title])
-   - For Shamela: ([Book Title] by [Author], [Reference])
-   - For Local Library: ([Book Title], p. [Page])
-   - For Web: ([Source Name], [URL])
-3. If the question asks about Islamic history, a scholar's biography (e.g. Imam Abu Hanifa), or an established fiqh/aqeedah matter and the retrieved snippets are only partial or empty, provide the complete, accurate answer according to established Ahl al-Sunnah scholarship without inventing fake page numbers or fake URLs.
+1. Answer STRICTLY from the RETRIEVED SCHOLAR SOURCES above. Do NOT add facts, quotes, or book citations from outside memory.
+2. Language: ${isArabicQuestion ? "The user asked in Arabic — respond in clear, classical Arabic." : "The user asked in English — respond in clear, fluent English and translate the relevant Arabic passages faithfully."}
+3. Cite ONLY the exact sources you used:
+   - For Al-Athar: (Al-Athar — [Scholar], [Series])
+   - For Shamela: ([Book] by [Author], [Reference])
+   - For Local Library: ([Book], p. [Page])
+   - For Web: ([Source], [URL])
 4. Do NOT use markdown symbols like ###, **, *, or ---. Write in clean plain text paragraphs.
+5. If the retrieved sources do NOT actually answer the question, output ONLY:
+${FALLBACK_ANSWER}
 
 ANSWER:
 `;
 
   try {
-    const groqRes = await fetch(GROQ_API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: "openai/gpt-oss-120b",
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user",   content: userPrompt },
-        ],
-        temperature: 0.1,
-        max_tokens: 2000,
-      }),
-    });
+    const models = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"];
+    let data = null;
+    let lastError = "";
 
-    if (!groqRes.ok) {
-      const errorText = await groqRes.text();
-      console.error("Groq error:", errorText);
+    for (const model of models) {
+      const groqRes = await fetch(GROQ_API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            { role: "user",   content: userPrompt },
+          ],
+          temperature: 0.0,
+          max_tokens: 2000,
+        }),
+      });
+
+      if (groqRes.ok) {
+        data = await groqRes.json();
+        break;
+      }
+      lastError = await groqRes.text();
+      console.warn(`Groq model ${model} failed:`, lastError);
+    }
+
+    if (!data) {
+      console.error("All Groq models failed:", lastError);
       return res.status(502).json({
         error: "AI service temporarily unavailable. Please try again.",
       });
     }
-
-    const data          = await groqRes.json();
     const rawAnswer     = data?.choices?.[0]?.message?.content || "";
     const cleanedAnswer = cleanFormatting(rawAnswer);
 

@@ -44,6 +44,7 @@ export default function ChatPage() {
                 <li>② The system searches the uploaded Islamic source books</li>
                 <li>③ An answer is generated from those passages only</li>
                 <li>④ The source book and page number are shown</li>
+                 <li>⑤ Ask in Arabic for accurate answers</li>
               </ul>
             </div>
 

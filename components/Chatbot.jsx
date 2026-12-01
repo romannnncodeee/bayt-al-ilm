@@ -3,7 +3,7 @@ import { useState, useRef, useEffect } from "react";
 const WELCOME = {
   id: "welcome",
   role: "ai",
- text: `As-salāmu ʿalaykum. I am the Bayt al-Ilm knowledge assistant, built by Akhi Ibn Asiyah. May Allah forgive him and his parents and reward them with Jannah.\n\nI can answer questions about Islamic fiqh and rulings — but only from the scholarly sources that have been uploaded to this system.\n\nIf your question is not covered by those sources, I will tell you clearly.\n\nPlease remember: this tool is for reference only. For personal matters, always consult a qualified scholar.`,
+ text: `As-salāmu ʿalaykum. I am the Bayt al-Ilm knowledge assistant, built by Akhi Abu Yahya. May Allah forgive him and his parents and reward them with Jannah.\n\nI can answer questions about Islamic fiqh and rulings — but only from the scholarly sources that have been uploaded to this system.\n\nIf your question is not covered by those sources, I will tell you clearly.\n\nPlease remember: this tool is for reference only. For personal matters, always consult a qualified scholar.`,
   sources: [],
 };
 
